@@ -59,6 +59,7 @@ const navigation = [
   { name: "Home", link: "#home" },
   { name: "About", link: "#about" },
   { name: "Skills", link: "#skills" },
+  { name: "Soft Skills", link: "#soft-skills" },
   { name: "Internships", link: "#internships" },
   { name: "Projects", link: "#projects" },
   { name: "Education", link: "#education" },
@@ -144,6 +145,19 @@ const skillGroups = [
       "Using development tools and platforms during practical work:",
     skills: ["Git", "GitHub", "VS Code", "Postman"],
   },
+];
+
+// SOFT SKILLS
+
+const softSkills = [
+  "Communication",
+  "Teamwork",
+  "Problem-Solving",
+  "Quick Learning",
+  "Adaptability",
+  "Time Management",
+  "Creativity",
+  "Responsibility",
 ];
 
 // INTERNSHIPS
@@ -300,7 +314,7 @@ const education = [
   },
 ];
 
-// CERTIFICATES — SIX RESUME CERTIFICATES
+// CERTIFICATES
 
 const certificates = [
   {
@@ -421,6 +435,176 @@ function SectionHeading({ label, title, description }) {
   );
 }
 
+// TYPING EFFECT
+
+function TypingEffect() {
+  const roles = [
+    "Aspiring Software Developer",
+    "MERN Stack Enthusiast",
+    "Web Developer",
+    "Data Analytics Enthusiast",
+  ];
+
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [text, setText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentRole = roles[roleIndex];
+    let timeout;
+
+    if (!deleting && text === currentRole) {
+      timeout = setTimeout(() => setDeleting(true), 1500);
+    } else if (deleting && text === "") {
+      timeout = setTimeout(() => {
+        setDeleting(false);
+        setRoleIndex((previous) => (previous + 1) % roles.length);
+      }, 300);
+    } else {
+      timeout = setTimeout(() => {
+        setText(
+          currentRole.substring(
+            0,
+            text.length + (deleting ? -1 : 1)
+          )
+        );
+      }, deleting ? 40 : 90);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [text, deleting, roleIndex]);
+
+  return (
+    <span className="typing-effect">
+      {text}
+      <span className="typing-cursor" aria-hidden="true">
+        |
+      </span>
+    </span>
+  );
+}
+
+// FLOATING PARTICLE ANIMATION
+
+function FloatingParticles() {
+  return (
+    <div className="floating-particles" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, index) => (
+        <span
+          key={index}
+          className="particle"
+          style={{
+            "--particle-index": index,
+            "--particle-delay": `${index * 0.45}s`,
+            "--particle-duration": `${7 + (index % 5) * 2}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// EXTRA PORTFOLIO ANIMATIONS
+
+function PortfolioEffects() {
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showTopButton, setShowTopButton] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+      const progress =
+        scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+
+      setScrollProgress(progress);
+      setShowTopButton(window.scrollY > 450);
+    };
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const animatedElements = document.querySelectorAll(
+      ".section-heading, .highlight-card, .about-text, .about-detail-card, " +
+      ".skill-card, .soft-skill-card, .internship-card, .project-card, " +
+      ".education-card, .certificate-card, .language-card, .interest-card, " +
+      ".contact-intro, .contact-card"
+    );
+
+    if (!("IntersectionObserver" in window)) {
+      animatedElements.forEach((element) => {
+        element.classList.add("reveal-visible");
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -35px 0px",
+      }
+    );
+
+    animatedElements.forEach((element, index) => {
+      element.classList.add("reveal-on-scroll");
+
+      element.style.setProperty(
+        "--reveal-delay",
+        `${(index % 4) * 75}ms`
+      );
+
+      observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <div
+        className="scroll-progress"
+        style={{ width: `${scrollProgress}%` }}
+        aria-hidden="true"
+      />
+
+      {showTopButton && (
+        <button
+          type="button"
+          className="back-to-top-floating"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth",
+            })
+          }
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          ↑
+        </button>
+      )}
+    </>
+  );
+}
+
 // MAIN APP
 
 function App() {
@@ -444,6 +628,8 @@ function App() {
 
   return (
     <div className="app">
+      <PortfolioEffects />
+
       {/* NAVBAR */}
 
       <header className="navbar">
@@ -506,6 +692,8 @@ function App() {
         {/* HERO */}
 
         <section className="hero-section" id="home">
+          <FloatingParticles />
+
           <div className="hero-container">
             <div className="hero-content">
               <span className="hero-greeting">
@@ -523,7 +711,9 @@ function App() {
                 <span className="hero-name-dot">.</span>
               </div>
 
-              <h2>{personalInfo.title}</h2>
+              <h2 className="hero-typing">
+                <TypingEffect />
+              </h2>
 
               <p className="hero-headline">
                 {personalInfo.headline}
@@ -738,6 +928,27 @@ function App() {
                       <span key={skill}>{skill}</span>
                     ))}
                   </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SOFT SKILLS */}
+
+        <section className="soft-skills-section section" id="soft-skills">
+          <div className="container">
+            <SectionHeading
+              label="PERSONAL STRENGTHS"
+              title="Soft Skills"
+              description="Personal qualities that help me learn, collaborate and grow professionally."
+            />
+
+            <div className="soft-skills-grid">
+              {softSkills.map((skill, index) => (
+                <div className="soft-skill-card" key={skill}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{skill}</h3>
                 </div>
               ))}
             </div>
